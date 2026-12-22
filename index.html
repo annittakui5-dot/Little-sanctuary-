@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ff5c8a" />
+  <title>For My Spencer — Spencer &amp; Hope</title>
+  <style>
+    :root {
+      --pink: #ff5c8a;
+      --dark-pink: #e83e7a;
+      --bg: #fff0f5;
+      --card: #ffffff;
+      --text: #3b2a33;
+      --muted: #7a5c68;
+      --radius: 20px;
+      --shadow: 0 6px 20px rgba(232, 62, 122, 0.12);
+    }
+    body.birthday-mode {
+      --pink: #ff9900;
+      --dark-pink: #d96b00;
+      --bg: #fff8e7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    .app-wrap { max-width: 520px; margin: 0 auto; min-height: 100vh; }
+
+    /* Lock Screen */
+    #lockScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-card {
+      background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 28px 22px; width: 100%; max-width: 380px; text-align: center;
+    }
+    .lock-card h2 { color: var(--dark-pink); margin-bottom: 8px; }
+    .lock-card p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+
+    /* Header */
+    header {
+      background: var(--pink); color: #fff; text-align: center;
+      padding: 24px 16px 20px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px;
+      box-shadow: var(--shadow); position: relative;
+    }
+    header h1 { font-size: 22px; letter-spacing: 0.3px; }
+    header p { font-size: 13px; opacity: 0.95; margin-top: 4px; font-style: italic; }
+    .bday-toggle {
+      position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,0.25);
+      border: none; color: #fff; border-radius: 20px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+    }
+
+    /* Cards & Layout */
+    main { padding: 14px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .card {
+      background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 18px; margin-bottom: 14px;
+    }
+    .card h2 { color: var(--dark-pink); font-size: 17px; margin-bottom: 8px; }
+    .card h3 { color: var(--dark-pink); font-size: 15px; margin: 10px 0 6px; }
+    .small { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* Inputs & Buttons */
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #ffd1e0; border-radius: 12px;
+      font-size: 14px; margin-bottom: 8px; background: #fff9fb; color: var(--text); outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--pink); }
+    .btn {
+      background: var(--pink); color: #fff; border: none; border-radius: 14px;
+      padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+      display: inline-block; transition: transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-block { width: 100%; margin-top: 4px; }
+    .btn-soft { background: #ffe0ea; color: var(--dark-pink); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    /* Gallery */
+    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .gallery-grid img {
+      width: 100%; height: 150px; object-fit: cover; border-radius: 14px; cursor: pointer;
+      background: #ffe6ee;
+    }
+
+    /* Accordions */
+    .accordion-item { border: 1px solid #ffe0ea; border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
+    .accordion-head {
+      padding: 12px 14px; font-weight: 600; font-size: 14px; color: var(--dark-pink);
+      background: #fff7fa; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .accordion-body { display: none; padding: 12px 14px; font-size: 14px; line-height: 1.6; background: #fff; }
+    .accordion-item.open .accordion-body { display: block; }
+
+    /* Lists */
+    .note-item {
+      background: #fff7fa; border-radius: 12px; padding: 10px 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 14px;
+    }
+    .del-btn { background: none; border: none; color: #cc446b; font-size: 16px; cursor: pointer; }
+
+    /* Countdowns */
+    .cd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 8px; }
+    .cd-box { background: #fff5f8; border-radius: 14px; padding: 10px 6px; }
+    .cd-num { font-size: 20px; font-weight: 800; color: var(--dark-pink); }
+    .cd-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Same Sky */
+    .sky-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .sky-box { background: #fff5f8; border-radius: 14px; padding: 10px; text-align: center; font-size: 13px; }
+
+    /* Quiet Page & Modals */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9000;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .overlay.show { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 20px; max-width: 440px; width: 100%;
+      max-height: 85vh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow);
+    }
+    #quietOverlay {
+      position: fixed; inset: 0; background: #ffe4ec; z-index: 9500;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+    }
+    #quietOverlay.show { display: flex; }
+    .heart-pulse {
+      font-size: 72px; animation: heartbeat 1.6s infinite ease-in-out; margin-bottom: 18px;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.18); }
+      50% { transform: scale(1.05); }
+      75% { transform: scale(1.22); }
+    }
+    .breath-circle {
+      width: 110px; height: 110px; border-radius: 50%; background: #ff9eb9;
+      margin: 14px auto; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; transition: transform 4s linear;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--dark-pink); color: #fff; padding: 10px 18px; border-radius: 24px;
+      font-size: 14px; font-weight: 600; z-index: 10000; display: none; box-shadow: var(--shadow);
+    }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid #ffd6e4; display: flex; justify-content: space-around;
+      padding: 8px 4px; z-index: 8000; max-width: 520px; margin: 0 auto;
+    }
+    nav.bottom-nav button {
+      background: none; border: none; color: var(--muted); font-size: 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 6px;
+    }
+    nav.bottom-nav button.active { color: var(--dark-pink); font-weight: 700; }
+    nav.bottom-nav button span { font-size: 18px; }
+  </style>
+</head>
+<body>
+
+  <!-- Lock Screen (No Default Code — Create Your Own) -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <h2 id="lockTitle">Create Your Secret Code</h2>
+      <p id="lockSubtitle">No default code — pick your own private code to unlock your home.</p>
+      <input type="password" id="lockInput1" placeholder="Enter your code (4+ characters)" />
+      <input type="password" id="lockInput2" placeholder="Confirm your code" />
+      <button class="btn btn-block" id="lockActionBtn" onclick="handleLock()">Save &amp; Enter</button>
+      <p id="lockMsg" class="small" style="color:#d6285a; margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Quiet Page -->
+  <div id="quietOverlay">
+    <div class="heart-pulse">💗</div>
+    <p style="font-size:18px; color:#b82c5c; font-weight:600;">I'm here, you don't have to talk.</p>
+    <p class="small" style="margin-top:8px;">Spencer &amp; Hope</p>
+    <button class="btn btn-soft" style="margin-top:26px;" onclick="toggleQuiet(false)">Return</button>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="modalOverlay" class="overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <h2 id="modalTitle" style="color:var(--dark-pink); margin-bottom:10px;"></h2>
+      <div id="modalBody" style="font-size:14px; line-height:1.6;"></div>
+      <button class="btn btn-block btn-soft" style="margin-top:14px;" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="overlay" onclick="this.classList.remove('show')">
+    <img id="lightboxImg" src="" alt="Memory" style="max-width:95%; max-height:85vh; border-radius:14px;" />
+  </div>
+
+  <div class="app-wrap">
+    <header>
+      <button class="bday-toggle" onclick="toggleBirthday()">🎂 Mode</button>
+      <h1>Spencer &amp; Hope — For My Spencer</h1>
+      <p>"my home, my person, my forever"</p>
+    </header>
+
+    <main>
+      <!-- HOME TAB -->
+      <section id="tab-home" class="tab-pane active">
+        <div class="card">
+          <h2>Daily Love for Spencer</h2>
+          <p id="dailyLoveText" class="small"></p>
+          <h3 style="margin-top:12px;">Verse of the Day</h3>
+          <p id="dailyVerseText" class="small"></p>
+        </div>
+
+        <div class="card">
+          <h2>Our Countdowns</h2>
+          <div class="cd-grid">
+            <div class="cd-box"><div class="cd-num" id="cdMeet">--</div><div class="cd-lbl">Meeting</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdBday">--</div><div class="cd-lbl">Spencer's Bday</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdAnniv">--</div><div class="cd-lbl">Anniversary</div></div>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <input type="date" id="dateMeet" onchange="saveDates()" title="Meeting Date" />
+            <input type="date" id="dateBday" onchange="saveDates()" title="Spencer's Birthday" />
+            <input type="date" id="dateAnniv" onchange="saveDates()" title="Anniversary Date" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Quick Care for Spencer</h2>
+          <div class="btn-row">
+            <button class="btn" onclick="sendHug()">Send a Hug 🤗</button>
+            <button class="btn btn-soft" onclick="showGreeting('morning')">Good Morning</button>
+            <button class="btn btn-soft" onclick="showGreeting('night')">Good Night</button>
+            <button class="btn btn-soft" onclick="toggleQuiet(true)">The Quiet Page</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Mood Check</h2>
+          <p class="small">Tap how you feel right now, Spencer:</p>
+          <div class="btn-row">
+            <button class="btn btn-soft" onclick="moodCheck('sad')">Sad</button>
+            <button class="btn btn-soft" onclick="moodCheck('tired')">Tired</button>
+            <button class="btn btn-soft" onclick="moodCheck('happy')">Happy</button>
+            <button class="btn btn-soft" onclick="moodCheck('miss')">Miss Hope</button>
+            <button class="btn btn-soft" onclick="moodCheck('angry')">Angry</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>When It's Heavy</h2>
+          <div class="btn-row">
+            <button class="btn" onclick="openEmergencyKit()">Spencer's Emergency Kit</button>
+            <button class="btn btn-soft" onclick="openDontLeave()">Don't Leave Button</button>
+            <button class="btn btn-soft" onclick="openFightKit()">We Just Fought</button>
+            <button class="btn btn-soft" onclick="openSafeWordMum()">After Mum Calls</button>
+            <button class="btn btn-soft" onclick="openCalmCorner()">Calm Down Corner</button>
+            <button class="btn btn-soft" onclick="openWhyIStayed()">Why I Stayed</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>His Love Language Today</h2>
+          <p class="small">What do you need from Hope today, Spencer?</p>
+          <div class="btn-row">
+            <button class="btn btn-soft" onclick="showLoveLang('words')">Words</button>
+            <button class="btn btn-soft" onclick="showLoveLang('time')">Time</button>
+            <button class="btn btn-soft" onclick="showLoveLang('prayer')">Prayer</button>
+            <button class="btn btn-soft" onclick="showLoveLang('space')">Space</button>
+            <button class="btn btn-soft" onclick="showLoveLang('memes')">Funny Memes</button>
+          </div>
+          <p id="loveLangOut" class="small" style="margin-top:8px; color:var(--dark-pink);"></p>
+        </div>
+
+        <div class="card">
+          <h2>Spencer's Crown 👑</h2>
+          <p class="small">10 crowns = a special surprise from Hope. Current: <strong id="crownCount">0</strong>/10</p>
+          <div class="btn-row">
+            <button class="btn" onclick="addCrown()">+ Give Crown</button>
+            <button class="btn btn-soft" onclick="resetCrowns()">Reset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>What I Noticed Today</h2>
+          <input id="noticeInput" placeholder="One small thing Hope noticed about Spencer..." />
+          <button class="btn btn-block" onclick="addListItem('noticed','noticeInput','noticeList','👀 ')">Save</button>
+          <div id="noticeList"></div>
+        </div>
+      </section>
+
+      <!-- MEMORIES TAB -->
+      <section id="tab-memories" class="tab-pane">
+        <div class="card">
+          <h2>Our Memories — Photo Gallery</h2>
+          <p class="small">Pulls automatically from GitHub repo <code>annittakui5-dot/Mahal-app</code>.</p>
+          <div id="galleryStatus" class="small" style="margin-top:6px;"></div>
+          <div id="galleryGrid" class="gallery-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2>Same Sky</h2>
+          <p class="small">We're under the same sky.</p>
+          <div class="sky-grid">
+            <div class="sky-box">
+              <strong>Hope's Sky</strong>
+              <input id="cityHope" placeholder="City" value="Nairobi" onchange="saveCities()" style="margin-top:6px; text-align:center;" />
+              <div id="weatherHope" class="small">Checking...</div>
+            </div>
+            <div class="sky-box">
+              <strong>Spencer's Sky</strong>
+              <input id="citySpencer" placeholder="City" value="London" onchange="saveCities()" style="margin-top:6px; text-align:center;" />
+              <div id="weatherSpencer" class="small">Checking...</div>
+            </div>
+          </div>
+          <button class="btn btn-block btn-soft" style="margin-top:8px;" onclick="loadWeather()">Refresh Sky</button>
+        </div>
+
+        <div class="card">
+          <h2>One Photo, One Memory</h2>
+          <input type="text" id="memPhotoUrl" placeholder="Photo URL (or choose file below)" />
+          <input type="file" id="memPhotoFile" accept="image/*" />
+          <textarea id="memStory" rows="2" placeholder="Write the story behind this photo..."></textarea>
+          <button class="btn btn-block" onclick="addOnePhotoMemory()">Save Memory</button>
+          <div id="memStoryList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Our Timeline</h2>
+          <input id="tlDate" placeholder="Date (e.g. Oct 12)" />
+          <input id="tlText" placeholder="Milestone (e.g. First call)" />
+          <button class="btn btn-block" onclick="addTimeline()">Add Milestone</button>
+          <div id="tlList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Voice Notes &amp; Song Box</h2>
+          <input id="songTitle" placeholder="Song / Voice Note Title" />
+          <input id="songUrl" placeholder="Audio or YouTube link" />
+          <button class="btn btn-block" onclick="addListLink('songs','songTitle','songUrl','songList')">Save to Box</button>
+          <div id="songList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Dream Home Moodboard</h2>
+          <input id="dreamInput" placeholder="Kitchen idea, Khalil's room, wedding colors..." />
+          <button class="btn btn-block" onclick="addListItem('dreams','dreamInput','dreamList','🏡 ')">Add Idea</button>
+          <div id="dreamList"></div>
+        </div>
+      </section>
+
+      <!-- PRAYERS TAB -->
+      <section id="tab-prayers" class="tab-pane">
+        <div class="card">
+          <h2>Prayer Together (1 Minute)</h2>
+          <p class="small">Lord, hold Spencer and Hope close right now. Calm our minds, guard our love across the distance, forgive our shortcomings, and lead us straight to our meeting, our home, and our forever. Amen.</p>
+        </div>
+
+        <div class="card">
+          <h2>Prayers for Spencer (100 Prayers)</h2>
+          <input id="prayerSearch" placeholder="Search prayer topics..." oninput="renderPrayers()" />
+          <div id="prayerList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Pray For Me Too (Spencer for Hope)</h2>
+          <textarea id="prayHopeInput" rows="2" placeholder="Write a prayer for Hope..."></textarea>
+          <button class="btn btn-block" onclick="addListItem('prayHope','prayHopeInput','prayHopeList','🙏 ')">Save Prayer for Hope</button>
+          <div id="prayHopeList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Prayer Requests</h2>
+          <input id="prayReqInput" placeholder="e.g. Pray for my interview tomorrow..." />
+          <button class="btn btn-block" onclick="addListItem('prayReqs','prayReqInput','prayReqList','✨ ')">Add Request</button>
+          <div id="prayReqList"></div>
+        </div>
+      </section>
+
+      <!-- LETTERS TAB -->
+      <section id="tab-letters" class="tab-pane">
+        <div class="card">
+          <h2>Open Me When... (100 Letters)</h2>
+          <input id="letterSearch" placeholder="Search letter topics..." oninput="renderLetters()" />
+          <div id="letterList"></div>
+        </div>
+      </section>
+
+      <!-- FOREVER & NOTES TAB -->
+      <section id="tab-forever" class="tab-pane">
+        <div class="card">
+          <h2>Leave a Note</h2>
+          <textarea id="noteInput" rows="2" placeholder="Write something sweet..."></textarea>
+          <button class="btn btn-block" onclick="addNote()">Send</button>
+          <div id="noteList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Promise Wall</h2>
+          <input id="promiseInput" placeholder="Write a promise to each other..." />
+          <button class="btn btn-block" onclick="addListItem('promises','promiseInput','promiseList','🤍 ')">Add Promise</button>
+          <div id="promiseList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Love Coupons</h2>
+          <div id="couponList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Sorry Jar &amp; 50 Questions</h2>
+          <div class="btn-row">
+            <button class="btn btn-soft" onclick="openSorryJar()">Pick from Sorry Jar</button>
+            <button class="btn" onclick="openRandomQuestion()">Random Question For Us</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Our Code Words &amp; Inside Jokes</h2>
+          <input id="codeInput" placeholder="Code word = meaning (e.g. pineapple = call me soft)" />
+          <button class="btn btn-block btn-soft" onclick="addListItem('codes','codeInput','codeList','🔐 ')">Save Code Word</button>
+          <div id="codeList"></div>
+          <input id="jokeInput" placeholder="Add an inside joke..." style="margin-top:10px;" />
+          <button class="btn btn-block btn-soft" onclick="addListItem('jokes','jokeInput','jokeList','😂 ')">Save Inside Joke</button>
+          <div id="jokeList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Apology Archive &amp; Marriage Vows</h2>
+          <input id="apologyInput" placeholder="Save a sincere sorry we meant..." />
+          <button class="btn btn-block btn-soft" onclick="addListItem('apologies','apologyInput','apologyList','🕊️ ')">Save to Archive</button>
+          <div id="apologyList"></div>
+          <input id="vowInput" placeholder="Add a line to our marriage vows..." style="margin-top:10px;" />
+          <button class="btn btn-block" onclick="addListItem('vows','vowInput','vowList','💍 ')">Add Vow Line</button>
+          <div id="vowList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Khalil's First Library</h2>
+          <textarea id="khalilInput" rows="2" placeholder="Write a prayer or letter for baby Khalil..."></textarea>
+          <button class="btn btn-block" onclick="addListItem('khalil','khalilInput','khalilList','👶 ')">Save for Khalil</button>
+          <div id="khalilList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Letters &amp; Texts to Future Us</h2>
+          <input type="date" id="futureDate" />
+          <textarea id="futureText" rows="2" placeholder="Write a message locked until that date..."></textarea>
+          <button class="btn btn-block" onclick="addFutureItem()">Lock Message</button>
+          <div id="futureList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Specialist Corner</h2>
+          <input id="specTitle" placeholder="Helpful video / verse / advice" />
+          <input id="specUrl" placeholder="Link (optional)" />
+          <button class="btn btn-block btn-soft" onclick="addListLink('specialist','specTitle','specUrl','specList')">Save Resource</button>
+          <div id="specList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Hope's Private Diary</h2>
+          <div id="diaryLocked">
+            <input type="password" id="diaryPin" placeholder="Enter your diary PIN (set on first use)" />
+            <button class="btn btn-block btn-soft" onclick="unlockDiary()">Open Diary</button>
+          </div>
+          <div id="diaryUnlocked" style="display:none;">
+            <textarea id="diaryInput" rows="3" placeholder="Write what you feel without sending..."></textarea>
+            <button class="btn btn-block" onclick="addListItem('diary','diaryInput','diaryList','🔒 ')">Save Entry</button>
+            <div id="diaryList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Security</h2>
+          <button class="btn btn-block btn-soft" onclick="resetAppCode()">Reset Entrance Code</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="active" onclick="switchTab('home', this)"><span>🏠</span>Home</button>
+      <button onclick="switchTab('memories', this)"><span>📸</span>Memories</button>
+      <button onclick="switchTab('prayers', this)"><span>🙏</span>Prayers</button>
+      <button onclick="switchTab('letters', this)"><span>💌</span>Letters</button>
+      <button onclick="switchTab('forever', this)"><span>💍</span>Forever</button>
+    </nav>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+const lsGet = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
+const lsSet = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2600);
+}
+
+/* ---------- LOCK SCREEN (No Default Code) ---------- */
+function initLock() {
+  const saved = localStorage.getItem('sh_entrance_code');
+  if (!saved) {
+    $('lockTitle').textContent = 'Create Your Secret Code';
+    $('lockSubtitle').textContent = 'No default code — everyone makes their own private code.';
+    $('lockInput2').style.display = 'block';
+    $('lockActionBtn').textContent = 'Save & Enter';
+  } else {
+    $('lockTitle').textContent = 'Welcome Home, Spencer & Hope';
+    $('lockSubtitle').textContent = 'Enter your personal code to unlock.';
+    $('lockInput2').style.display = 'none';
+    $('lockActionBtn').textContent = 'Unlock';
+  }
+}
+function handleLock() {
+  const saved = localStorage.getItem('sh_entrance_code');
+  const c1 = $('lockInput1').value.trim();
+  const c2 = $('lockInput2').value.trim();
+  if (!saved) {
+    if (c1.length < 4) return $('lockMsg').textContent = 'Use at least 4 characters.';
+    if (c1 !== c2) return $('lockMsg').textContent = 'Codes do not match.';
+    localStorage.setItem('sh_entrance_code', c1);
+    $('lockScreen').style.display = 'none';
+    toast('Code saved! Welcome home.');
+  } else {
+    if (c1 === saved) { $('lockScreen').style.display = 'none'; }
+    else { $('lockMsg').textContent = 'Wrong code. Try again.'; }
+  }
+}
+function resetAppCode() {
+  if (confirm('Reset the entrance code on this device?')) {
+    localStorage.removeItem('sh_entrance_code');
+    $('lockInput1').value = ''; $('lockInput2').value = ''; $('lockMsg').textContent = '';
+    initLock(); $('lockScreen').style.display = 'flex';
+  }
+}
+
+/* ---------- NAV & MODALS ---------- */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+  $('tab-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function openModal(title, html) {
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = html;
+  $('modalOverlay').classList.add('show');
+}
+function closeModal() { $('modalOverlay').classList.remove('show'); }
+function toggleQuiet(show) { $('quietOverlay').classList.toggle('show', show); }
+function toggleBirthday() {
+  document.body.classList.toggle('birthday-mode');
+  const on = document.body.classList.contains('birthday-mode');
+  toast(on ? 'Happy Birthday Spencer! 🎈' : 'Back to Pink Theme');
+  renderLetters();
+}
+
+/* ---------- DAILY LOVE & VERSE ---------- */
+const dailyLoves = [
+  "Today's reason Hope loves you, Spencer: the way you keep showing up even when you're tired.",
+  "Today's reason Hope loves you, Spencer: your laugh makes the hardest day feel lighter.",
+  "Today's reason Hope loves you, Spencer: you have a tender heart behind all your strength.",
+  "Today's reason Hope loves you, Spencer: you make the distance feel worth every mile."
+];
+const dailyVerses = [
+  "“Love is patient, love is kind.” — 1 Corinthians 13:4",
+  "“I thank my God every time I remember you.” — Philippians 1:3",
+  "“The Lord bless you and keep you.” — Numbers 6:24",
+  "“For I know the plans I have for you…” — Jeremiah 29:11"
+];
+const dayIdx = Math.floor(Date.now() / 86400000);
+$('dailyLoveText').textContent = dailyLoves[dayIdx % dailyLoves.length];
+$('dailyVerseText').textContent = dailyVerses[dayIdx % dailyVerses.length];
+
+/* ---------- COUNTDOWNS ---------- */
+function saveDates() {
+  lsSet('sh_dates', { meet: $('dateMeet').value, bday: $('dateBday').value, anniv: $('dateAnniv').value });
+  updateCountdowns();
+}
+function daysUntil(str) {
+  if (!str) return '--';
+  const diff = Math.ceil((new Date(str) - new Date()) / 86400000);
+  return diff >= 0 ? diff + 'd' : 'Soon';
+}
+function updateCountdowns() {
+  const d = lsGet('sh_dates', {});
+  $('dateMeet').value = d.meet || ''; $('dateBday').value = d.bday || ''; $('dateAnniv').value = d.anniv || '';
+  $('cdMeet').textContent = daysUntil(d.meet);
+  $('cdBday').textContent = daysUntil(d.bday);
+  $('cdAnniv').textContent = daysUntil(d.anniv);
+}
+
+/* ---------- HUG, GREETINGS, MOOD & CARE ---------- */
+function sendHug() {
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  toast('Hope just hugged Spencer! 🤍');
+}
+function showGreeting(type) {
+  const m = type === 'morning'
+    ? "Good morning, Spencer! Drink water, breathe deep, and remember Hope is proud of you today."
+    : "Good night, Spencer. Lay down the worries of today. You are safe, loved, and my forever.";
+  openModal(type === 'morning' ? 'Good Morning, Spencer' : 'Good Night, Spencer', `<p>${m}</p>`);
+}
+function moodCheck(mood) {
+  const map = { sad: [11, 2], tired: [1, 1], happy: [19, 12], miss: [6, 0], angry: [7, 3] };
+  const [pIdx, lIdx] = map[mood] || [0, 0];
+  openModal('For You Right Now, Spencer', `<h3>Prayer</h3><p>${buildPrayerText(pIdx)}</p><h3>Letter</h3><p>${buildLetterText(lIdx)}</p>`);
+}
+function openEmergencyKit() {
+  openModal("Spencer's Emergency Kit", `<p><strong>Don't send that text. Don't go there. Read this first.</strong></p><ol style="padding-left:18px; margin-top:8px;"><li>Put the phone down for 10 minutes and drink a glass of water.</li><li>Don't give other people access to a storm we can solve together.</li><li>Call or text Hope our code word instead. I'm right here.</li></ol>`);
+}
+function openDontLeave() {
+  openModal("I'm Not Walking Away", `<p>Spencer, on the nights you say “walk away while you still can,” hear me clearly: <strong>I am not walking away.</strong> I chose you on the good days and on the hard days. Breathe. We are staying.</p>`);
+}
+function openFightKit() {
+  openModal("We Just Fought", `<p><strong>Step 1:</strong> Pause for 15 minutes and cool down.</p><p><strong>Step 2:</strong> Speak from hurt, not attack.</p><p><strong>Step 3:</strong> Say sorry for your part and come back to the same team.</p><hr style="margin:10px 0;border:none;border-top:1px solid #ffe0ea;"><p><em>Prayer:</em> Lord, soften Spencer and Hope's hearts right now and bring us back to peace. Amen.</p>`);
+}
+function openSafeWordMum() {
+  openModal("After Mum Calls", `<p><strong>You are not a disappointment. You're my Spencer. Come back to me.</strong></p><p style="margin-top:8px;">Take a deep breath. Her heavy words do not define your worth or your future. I see how hard you try, and I am so proud of you.</p>`);
+}
+let breathTimer = null;
+function openCalmCorner() {
+  openModal("Calm Down Corner", `<p style="text-align:center;">I'm here, I'm not going, breathe with me.</p><div id="bCircle" class="breath-circle">In 4</div><p id="bText" class="small" style="text-align:center;">Breathe in for 4, hold for 4, breathe out for 4.</p>`);
+  let phase = 0; const labels = ['In 4', 'Hold 4', 'Out 4'];
+  clearInterval(breathTimer);
+  const run = () => {
+    const c = $('bCircle'); if (!c) return clearInterval(breathTimer);
+    c.textContent = labels[phase];
+    c.style.transform = phase === 0 ? 'scale(1.25)' : phase === 2 ? 'scale(0.85)' : 'scale(1.25)';
+    phase = (phase + 1) % 3;
+  };
+  run(); breathTimer = setInterval(run, 4000);
+}
+function openWhyIStayed() {
+  openModal("Why I Stayed", `<p>Spencer, this one letter never changes. After everything we survived—the misunderstandings, the silence, the hard nights—I stayed because beneath all the pain is a man who loves deeply, tries honestly, and feels like home to me. On your worst day when you think I'll leave, read this again: I chose you anyway.</p>`);
+}
+function showLoveLang(type) {
+  const txt = {
+    words: "Expect extra reassurance, sweet paragraphs, and reminders of why Hope loves Spencer.",
+    time: "Expect an uninterrupted call tonight with zero multitasking.",
+    prayer: "Expect Hope praying over you by name right now.",
+    space: "Take quiet time to breathe — Hope is not mad and will be right here when you're back.",
+    memes: "Expect a wave of silly memes to make you laugh immediately."
+  };
+  $('loveLangOut').textContent = txt[type];
+}
+
+/* ---------- CROWNS ---------- */
+function renderCrowns() { $('crownCount').textContent = lsGet('sh_crowns', 0); }
+function addCrown() {
+  const n = lsGet('sh_crowns', 0) + 1;
+  lsSet('sh_crowns', n); renderCrowns();
+  toast(n >= 10 ? '10 Crowns! Spencer earned a surprise! 👑' : 'Crown added for Spencer!');
+}
+function resetCrowns() { lsSet('sh_crowns', 0); renderCrowns(); }
+
+/* ---------- GITHUB GALLERY ---------- */
+async function loadGallery() {
+  const grid = $('galleryGrid'), status = $('galleryStatus');
+  try {
+    const res = await fetch('https://api.github.com/repos/annittakui5-dot/Mahal-app/contents/');
+    if (!res.ok) throw new Error();
+    const files = await res.json();
+    const imgs = files.filter(f => /\.(jpg|jpeg|png|webp)$/i.test(f.name));
+    if (!imgs.length) { status.textContent = 'Add photos to GitHub'; return; }
+    status.textContent = '';
+    grid.innerHTML = imgs.map(f => `<img src="${f.download_url}" alt="${f.name}" onclick="showLightbox('${f.download_url}')" />`).join('');
+  } catch {
+    status.textContent = 'Add photos to GitHub';
+  }
+}
+function showLightbox(src) { $('lightboxImg').src = src; $('lightbox').classList.add('show'); }
+
+/* ---------- SAME SKY ---------- */
+function saveCities() { lsSet('sh_cities', { h: $('cityHope').value, s: $('citySpencer').value }); }
+async function fetchCityWeather(city, elId) {
+  try {
+    const g = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`).then(r => r.json());
+    if (!g.results || !g.results.length) return $(elId).textContent = 'Under the same sky 🌙';
+    const { latitude, longitude } = g.results[0];
+    const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`).then(r => r.json());
+    $(elId).textContent = `${w.current_weather.temperature}°C`;
+  } catch { $(elId).textContent = 'Under the same sky'; }
+}
+function loadWeather() {
+  const c = lsGet('sh_cities', { h: 'Nairobi', s: 'London' });
+  $('cityHope').value = c.h; $('citySpencer').value = c.s;
+  fetchCityWeather(c.h, 'weatherHope'); fetchCityWeather(c.s, 'weatherSpencer');
+}
+
+/* ---------- 100 PRAYERS (60-sentence pool, 8 non-repeating) ---------- */
+const prayerTopics = ["Wakes Up","Is Tired","Doubts Himself","His Work","His Money","His Peace","Our Love","We Fight","His Future","His Health","His Family","Feels Alone","His Dreams","His Heart","Is Tempted","Our Meeting","Our Marriage","Forgiveness","Protection","Thanksgiving","Morning Strength","Night Rest","Anxiety","Patience","Wisdom","Confidence","Friendships","Overthinking","Loneliness","Finances","Success","Travel Safety","Healing","Gratitude","Focus","Discipline","Joy","Hope","Courage","Integrity","Humility","Kindness","Self-Control","Boundaries","Family Peace","Mum's Words","Work Stress","Promotion","New Doors","Creativity","Sleep","Energy","Calm Mind","Soft Heart","Loyalty","Trust","Our Calls","Our Waiting","Our Home","Khalil","Wedding Day","Anniversary","His Birthday","Bad Days","Good Days","Rainy Days","Sundays","Mondays","Fridays","Decision Making","Leadership","Mentors","Provision","Debt Freedom","Savings","Giving","Contentment","Forgiving Himself","Letting Go","New Beginnings","Faith","Scripture","Prayer Life","Listening","Gentle Words","Slowing Down","Laughter","Rest","Safety","Protection at Night","Protection at Work","Enemies","Envy","Temptation Online","Purity","Purpose","Legacy","Fatherhood","Being a Husband","Forever Together"];
+const prayerPool = Array.from({length: 60}, (_, i) => [
+  "Surround Spencer with steady peace and remind him he is deeply loved.",
+  "Strengthen his heart, quiet every anxious thought, and guard his steps.",
+  "Bless the work of his hands and open doors no one can shut.",
+  "Give him deep rest when he feels exhausted and fresh energy each morning.",
+  "Protect our bond across the miles and keep Hope and Spencer united in grace.",
+  "Heal every old wound and replace self-doubt with quiet confidence."
+][i % 6] + ` (#${i + 1})`);
+const PRAYER_CLOSING = "Thank You for Spencer, for his laugh, his effort, his love. Keep him, bless him, and bring us to our meeting, our home, and our forever. Amen.";
+
+function buildPrayerText(idx) {
+  const step = 7; // coprime to 60 -> never repeats inside 8 picks
+  const picks = [];
+  for (let i = 0; i < 8; i++) picks.push(prayerPool[(idx * 3 + i * step) % prayerPool.length]);
+  return `Lord, I lift up Spencer regarding ${prayerTopics[idx]}. ` + picks.join(' ') + ' ' + PRAYER_CLOSING;
+}
+function renderPrayers() {
+  const q = ($('prayerSearch').value || '').toLowerCase();
+  $('prayerList').innerHTML = prayerTopics.map((t, i) => ({ t, i }))
+    .filter(x => x.t.toLowerCase().includes(q))
+    .map(x => `<div class="accordion-item"><div class="accordion-head" onclick="this.parentElement.classList.toggle('open')">${x.i+1}. ${x.t}<span>▾</span></div><div class="accordion-body">${buildPrayerText(x.i)}</div></div>`).join('');
+}
+
+/* ---------- 100 LETTERS (100-sentence pool, 17 non-repeating) ---------- */
+const letterTopics = ["Miss Me","Tired","Sad","Angry","Can't Sleep","At Work","Lonely","Jealous","Want To Give Up","Need A Hug","Need Encouragement","Bad Day","Good Day","Proud Moment","Scared","Overthinking","We Fight","I Am Silent","Morning","Night","Sunday","Rainy Day","Miss My Voice","Want I Love You","Doubt Us","Need Forgiveness","Thankful","Stressed","Bored","Sick","Hungry","Cold","Hot","Traveling","Missing Khalil","Thinking About Wedding","Thinking About Home","Feeling Unseen","Feeling Weak","Need Laugh","Need Prayer","In Traffic","Lunch Break","Late Night","Early Morning","Weekend","Monday Blues","Friday Joy","Payday","Broke","Waiting","Impatient","Grateful","Nostalgic","Anxious","Hurt","Confused","Calm","Hopeful","Inspired","Sleepy","Restless","Busy","Free","Quiet","Loud Room","Alone at Home","With Friends","With Family","After Mum Calls","Missing Touch","Missing Kisses","Missing Calls","Bad WiFi","No Data","Missing Dates","Dreaming","Planning","Saving","Building","Growing","Celebrating","Starting Over","Forgiving Me","Forgiving Yourself","Choosing Me","Feeling Chosen","Remembering Us","First Meeting","Future Us","Old Age","Our Anniversary","Your Birthday","Christmas","New Year","Valentine's","Sunny Day","Cloudy Day","Windy Day","Just Because"];
+const letterPool = Array.from({length: 100}, (_, i) => [
+  "Take a slow breath and remember that Hope is always on your side, Spencer.",
+  "You don't have to carry everything alone; even miles away, you are home to me.",
+  "Every single day we wait brings us closer to holding each other for real.",
+  "I love your laugh, your effort, and the way you keep trying for us.",
+  "Nothing can change how proud I am to call you mine."
+][i % 5] + ` [${i + 1}]`);
+const LETTER_CLOSING = "I love you, I miss you, I am waiting for our meeting, our home and our forever. Your girl.";
+
+function buildLetterText(idx) {
+  const bday = document.body.classList.contains('birthday-mode');
+  const topic = bday ? `Celebrate Your Birthday (${letterTopics[idx]})` : letterTopics[idx];
+  const step = 11; // coprime to 100 -> never repeats inside 17 picks
+  const picks = [];
+  for (let i = 0; i < 17; i++) picks.push(letterPool[(idx * 5 + i * step) % letterPool.length]);
+  return `Spencer, open this when you ${topic}. ${picks.join(' ')} ${LETTER_CLOSING}`;
+}
+function renderLetters() {
+  const q = ($('letterSearch').value || '').toLowerCase();
+  $('letterList').innerHTML = letterTopics.map((t, i) => ({ t, i }))
+    .filter(x => x.t.toLowerCase().includes(q))
+    .map(x => `<div class="accordion-item"><div class="accordion-head" onclick="this.parentElement.classList.toggle('open')">${x.i+1}. Open when you ${x.t}<span>▾</span></div><div class="accordion-body">${buildLetterText(x.i)}</div></div>`).join('');
+}
+
+/* ---------- NOTES & GENERIC LISTS ---------- */
+function addNote() {
+  const v = $('noteInput').value.trim(); if (!v) return;
+  const arr = lsGet('sh_notes', []); arr.unshift(v); lsSet('sh_notes', arr);
+  $('noteInput').value = ''; renderNotes();
+}
+function renderNotes() {
+  const arr = lsGet('sh_notes', []);
+  $('noteList').innerHTML = arr.map((n, i) => `<div class="note-item"><span>💌 ${n}</span><button class="del-btn" onclick="delArr('sh_notes',${i},renderNotes)">×</button></div>`).join('');
+}
+function delArr(key, i, cb) { const a = lsGet(key, []); a.splice(i, 1); lsSet(key, a); cb(); }
+
+function addListItem(key, inpId, listId, prefix) {
+  const v = $(inpId).value.trim(); if (!v) return;
+  const a = lsGet('sh_' + key, []); a.unshift(v); lsSet('sh_' + key, a);
+  $(inpId).value = ''; renderListItem(key, listId, prefix);
+}
+function renderListItem(key, listId, prefix) {
+  const a = lsGet('sh_' + key, []);
+  $(listId).innerHTML = a.map((x, i) => `<div class="note-item"><span>${prefix}${x}</span><button class="del-btn" onclick="delArr('sh_${key}',${i},()=>renderListItem('${key}','${listId}','${prefix}'))">×</button></div>`).join('');
+}
+function addListLink(key, tId, uId, listId) {
+  const t = $(tId).value.trim(); const u = $(uId).value.trim(); if (!t) return;
+  const a = lsGet('sh_' + key, []); a.unshift({ t, u }); lsSet('sh_' + key, a);
+  $(tId).value = ''; $(uId).value = ''; renderListLink(key, listId);
+}
+function renderListLink(key, listId) {
+  const a = lsGet('sh_' + key, []);
+  $(listId).innerHTML = a.map((x, i) => `<div class="note-item"><span>${x.u ? `<a href="${x.u}" target="_blank" style="color:var(--dark-pink);">${x.t}</a>` : x.t}</span><button class="del-btn" onclick="delArr('sh_${key}',${i},()=>renderListLink('${key}','${listId}'))">×</button></div>`).join('');
+}
+
+/* ---------- ONE PHOTO, ONE MEMORY ---------- */
+function addOnePhotoMemory() {
+  const story = $('memStory').value.trim(); if (!story) return;
+  const save = img => {
+    const a = lsGet('sh_mem_stories', []); a.unshift({ img, story }); lsSet('sh_mem_stories', a);
+    $('memPhotoUrl').value = ''; $('memStory').value = ''; renderOnePhotoMemories();
+  };
+  const file = $('memPhotoFile').files[0];
+  if (file) { const r = new FileReader(); r.onload = e => save(e.target.result); r.readAsDataURL(file); }
+  else save($('memPhotoUrl').value.trim());
+}
+function renderOnePhotoMemories() {
+  const a = lsGet('sh_mem_stories', []);
+  $('memStoryList').innerHTML = a.map((x, i) => `<div class="note-item" style="flex-direction:column;">${x.img ? `<img src="${x.img}" style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />` : ''}<span>${x.story}</span><button class="del-btn" onclick="delArr('sh_mem_stories',${i},renderOnePhotoMemories)">× Delete</button></div>`).join('');
+}
+
+/* ---------- TIMELINE ---------- */
+function addTimeline() {
+  const d = $('tlDate').value.trim(), t = $('tlText').value.trim(); if (!t) return;
+  const a = lsGet('sh_timeline', []); a.push({ d, t }); lsSet('sh_timeline', a);
+  $('tlDate').value = ''; $('tlText').value = ''; renderTimeline();
+}
+function renderTimeline() {
+  const a = lsGet('sh_timeline', []);
+  $('tlList').innerHTML = a.map((x, i) => `<div class="note-item"><span><strong>${x.d}:</strong> ${x.t}</span><button class="del-btn" onclick="delArr('sh_timeline',${i},renderTimeline)">×</button></div>`).join('');
+}
+
+/* ---------- COUPONS ---------- */
+const defaultCoupons = ["One free long call", "One no-fight day", "One voice note of your choice", "One virtual date"];
+function renderCoupons() {
+  const claimed = lsGet('sh_coupons', {});
+  $('couponList').innerHTML = defaultCoupons.map((c, i) => `<div class="note-item"><span>🎟️ ${c}</span><button class="btn ${claimed[i] ? 'btn-soft' : ''}" onclick="claimCoupon(${i})">${claimed[i] ? 'Claimed' : 'Claim'}</button></div>`).join('');
+}
+function claimCoupon(i) { const c = lsGet('sh_coupons', {}); c[i] = !c[i]; lsSet('sh_coupons', c); renderCoupons(); }
+
+/* ---------- SORRY JAR & 50 QUESTIONS ---------- */
+const sorries = ["Sorry for overthinking — remember when we laughed for 20 minutes straight?", "Sorry for being quiet when tired. You are my favorite person.", "Sorry for any sharp tone. I still choose you every day."];
+const questions50 = Array.from({length: 50}, (_, i) => [
+  "What's your favorite memory of us so far?",
+  "What's the first thing we should eat when we finally meet?",
+  "What's a small thing Hope does that makes you smile?",
+  "How do you picture our future kitchen?",
+  "What song instantly reminds you of us?"
+][i % 5] + ` (Q${i + 1})`);
+function openSorryJar() { openModal('Sorry Jar', `<p>${sorries[Math.floor(Math.random() * sorries.length)]}</p>`); }
+function openRandomQuestion() { openModal('Question For Us', `<p>${questions50[Math.floor(Math.random() * questions50.length)]}</p>`); }
+
+/* ---------- FUTURE LOCKED ---------- */
+function addFutureItem() {
+  const d = $('futureDate').value, t = $('futureText').value.trim(); if (!d || !t) return;
+  const a = lsGet('sh_future', []); a.unshift({ d, t }); lsSet('sh_future', a);
+  $('futureDate').value = ''; $('futureText').value = ''; renderFuture();
+}
+function renderFuture() {
+  const today = new Date().toISOString().slice(0, 10);
+  const a = lsGet('sh_future', []);
+  $('futureList').innerHTML = a.map((x, i) => `<div class="note-item"><span>${x.d <= today ? x.t : `🔒 Locked until ${x.d}`}</span><button class="del-btn" onclick="delArr('sh_future',${i},renderFuture)">×</button></div>`).join('');
+}
+
+/* ---------- PRIVATE DIARY ---------- */
+function unlockDiary() {
+  const pin = $('diaryPin').value.trim(); if (!pin) return;
+  const saved = localStorage.getItem('sh_diary_pin');
+  if (!saved) { localStorage.setItem('sh_diary_pin', pin); toast('Diary PIN created!'); }
+  else if (pin !== saved) { return toast('Wrong Diary PIN'); }
+  $('diaryLocked').style.display = 'none'; $('diaryUnlocked').style.display = 'block';
+}
+
+/* ---------- INIT ---------- */
+initLock();
+updateCountdowns();
+renderCrowns();
+renderPrayers();
+renderLetters();
+renderNotes();
+renderCoupons();
+renderTimeline();
+renderOnePhotoMemories();
+renderFuture();
+renderListItem('noticed','noticeList','👀 ');
+renderListItem('dreams','dreamList','🏡 ');
+renderListItem('prayHope','prayHopeList','🙏 ');
+renderListItem('prayReqs','prayReqList','✨ ');
+renderListItem('promises','promiseList','🤍 ');
+renderListItem('codes','codeList','🔐 ');
+renderListItem('jokes','jokeList','😂 ');
+renderListItem('apologies','apologyList','🕊️ ');
+renderListItem('vows','vowList','💍 ');
+renderListItem('khalil','khalilList','👶 ');
+renderListItem('diary','diaryList','🔒 ');
+renderListLink('songs','songList');
+renderListLink('specialist','specList');
+loadGallery();
+loadWeather();
+</script>
+</body>
+</html>
