@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Home Mahal — Spencer &amp; Hope</title>
+  <style>
+    :root {
+      --bg-paper: #f8f2ea;
+      --bg-card: #fdf9f4;
+      --ink-main: #3a2b25;
+      --ink-muted: #7c5c50;
+      --accent: #8d5b4c;
+      --border-soft: rgba(124, 92, 80, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 5.5rem 0;
+      background: var(--bg-paper);
+      color: var(--ink-main);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.8;
+    }
+
+    /* SHA-256 Sanctuary Lock Screen */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 2000;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 2.25rem 1.75rem;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(58, 43, 37, 0.08);
+    }
+
+    .lock-card h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.55rem;
+      font-weight: normal;
+      color: var(--ink-main);
+    }
+
+    .lock-card p {
+      margin: 0 0 1.25rem;
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.18em;
+      color: var(--ink-main);
+      margin-bottom: 0.85rem;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.85rem 1.2rem;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border-soft);
+      color: var(--ink-muted);
+      border-radius: 10px;
+      padding: 0.55rem 0.95rem;
+      font-family: Georgia, serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .lock-error {
+      color: #9b3d3d;
+      font-size: 0.88rem;
+      min-height: 1.3rem;
+      margin-top: 0.65rem;
+    }
+
+    /* Main Sanctuary Shell */
+    #appShell {
+      display: none;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 2rem;
+    }
+
+    .sanctuary-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .sanctuary-header h1 {
+      margin: 0;
+      font-size: 1.85rem;
+      font-weight: normal;
+      letter-spacing: 0.03em;
+    }
+
+    .sanctuary-subtitle {
+      margin: 0.35rem 0 1rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .paper-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 2rem 1.65rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 6px 20px rgba(58, 43, 37, 0.04);
+    }
+
+    .paper-card h2,
+    .paper-card h3 {
+      margin-top: 0;
+      font-weight: normal;
+      color: var(--ink-main);
+    }
+
+    .soft-prose p {
+      margin: 0 0 1.15rem;
+      font-size: 1.04rem;
+    }
+
+    .soft-prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Crown Progress (Unnumbered) */
+    .crown-meter {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin: 1rem 0 0.75rem;
+    }
+
+    .crown-pip {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .crown-pip.earned {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Mood Check & Kit Triggers */
+    .mood-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+
+    .mood-pill {
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--ink-main);
+      font-family: Georgia, serif;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    /* Unnumbered Open Me When... & Prayers Envelopes */
+    .open-me-group {
+      margin-top: 2rem;
+    }
+
+    .open-me-group-title {
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .open-me-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .open-me-envelope {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      text-align: left;
+      font-family: Georgia, serif;
+      font-size: 0.95rem;
+      color: var(--ink-main);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 2px 8px rgba(63, 47, 41, 0.04);
+    }
+
+    .open-me-envelope:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(63, 47, 41, 0.08);
+    }
+
+    /* Memories Gallery */
+    .memories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .memories-grid img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    /* Warm Paper Envelope Reader & Kit Modals */
+    .open-me-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 24, 20, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 1000;
+    }
+
+    .open-me-modal.active {
+      display: flex;
+    }
+
+    .open-me-paper {
+      background: var(--bg-card);
+      color: var(--ink-main);
+      max-width: 620px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 2rem 1.75rem;
+      font-family: Georgia, serif;
+      line-height: 1.85;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    .open-me-body {
+      white-space: pre-wrap;
+    }
+
+    .open-me-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: #eee4d9;
+      border: none;
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      font-size: 1.2rem;
+      color: var(--ink-main);
+      cursor: pointer;
+    }
+
+    /* Bottom Sanctuary Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-around;
+      padding: 0.65rem 0.5rem;
+      z-index: 900;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      font-family: Georgia, serif;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 0.35rem 0.7rem;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--ink-main);
+      background: rgba(141, 91, 76, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <!-- Client-Side SHA-256 Lock Screen (No Hardcoded Default Code) -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <h1>Our Home Mahal</h1>
+      <p id="lockPrompt">Create your personal secret code (4 or more characters) to seal this sanctuary.</p>
+      <input
+        id="passcodeInput"
+        class="lock-input"
+        type="password"
+        autocomplete="current-password"
+        placeholder="Secret code"
+      />
+      <input
+        id="passcodeConfirm"
+        class="lock-input"
+        type="password"
+        autocomplete="new-password"
+        placeholder="Confirm secret code"
+      />
+      <button id="lockSubmitBtn" class="btn-primary" type="button">Seal &amp; Enter</button>
+      <div id="lockError" class="lock-error"></div>
+    </div>
+  </div>
+
+  <!-- Sanctuary Content -->
+  <div id="appShell">
+    <header class="sanctuary-header">
+      <h1>Spencer &amp; Hope</h1>
+      <p class="sanctuary-subtitle">A quiet room for what is real between us.</p>
+      <button class="btn-ghost" type="button" onclick="lockSanctuary()">Lock Sanctuary</button>
+    </header>
+
+    <!-- Home Tab -->
+    <section id="tab-home" class="tab-section active">
+      <div class="paper-card">
+        <h2>How are you arriving today?</h2>
+        <div class="mood-row">
+          <button class="mood-pill" type="button" onclick="switchTab('letters')">Missing You</button>
+          <button class="mood-pill" type="button" onclick="openKit('emergency')">Emergency Kit</button>
+          <button class="mood-pill" type="button" onclick="openKit('repair')">Fight Repair Kit</button>
+          <button class="mood-pill" type="button" onclick="switchTab('prayers')">Need a Prayer</button>
+        </div>
+      </div>
+
+      <div class="paper-card">
+        <h3>Spencer&apos;s Crown</h3>
+        <div id="crownMeter" class="crown-meter" aria-label="Spencer's Crown"></div>
+        <p class="soft-prose" style="margin: 0; color: var(--ink-muted); font-size: 0.95rem;">
+          Every gentle tap marks a quiet moment of grace, patience, and staying.
+        </p>
+      </div>
+    </section>
+
+    <!-- Letter & Open Me When... Tab -->
+    <section id="tab-letters" class="tab-section">
+      <div class="paper-card">
+        <h2>A Letter For You</h2>
+        <div class="soft-prose">
+          <p>Spencer,</p>
+          <p>I don&apos;t know how to start this because I keep typing and deleting. That&apos;s me.</p>
+          <p>I was so scared to send you that first picture. My hands were shaking. I kept looking at it like, what if you think I&apos;m ugly, what if you leave. And I pressed send anyway. And you stayed.</p>
+          <p>You are my happy place. When your name pops up, I smile for no reason. I think about you before I sleep. I pray for you.</p>
+          <p>I know we haven&apos;t met yet. But what I feel for you is real.</p>
+          <p>I&apos;m trying to become the girl you deserve. For April 24th. So when you see me, you know it&apos;s me. Your girl.</p>
+          <p>Thank you for staying. Even when I&apos;m too much. Even when I overthink. You stay.</p>
+          <p>I love you. For real for real.</p>
+          <p>Yours,<br />Hope</p>
+        </div>
+      </div>
+
+      <div id="openMeSection" style="margin-top: 2.25rem;">
+        <h3 style="text-align: center; color: var(--ink-muted); margin-bottom: 0.5rem;">
+          Open Me When...
+        </h3>
+        <div id="openMeContainer"></div>
+      </div>
+    </section>
+
+    <!-- Prayers Tab -->
+    <section id="tab-prayers" class="tab-section">
+      <div id="prayersSection">
+        <h3 style="text-align: center; color: var(--ink-muted); margin-bottom: 0.5rem;">
+          Prayers For Us
+        </h3>
+        <div id="prayersContainer"></div>
+      </div>
+    </section>
+
+    <!-- Memories Tab -->
+    <section id="tab-memories" class="tab-section">
+      <div class="paper-card">
+        <h2>Our Memories</h2>
+        <p class="soft-prose" style="color: var(--ink-muted); font-size: 0.96rem;">
+          Photos added to your <strong>annittakui5-dot/our-home-mahal</strong> repository appear here.
+        </p>
+        <div id="memoriesGrid" class="memories-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Warm Paper Reader Modal (Letters, Prayers, Emergency & Repair Kits) -->
+  <div id="openMeModal" class="open-me-modal" onclick="if (event.target === this) closeOpenMe()">
+    <div class="open-me-paper">
+      <button class="open-me-close" type="button" onclick="closeOpenMe()" aria-label="Close">&times;</button>
+      <h3 id="openMeModalTitle" style="margin-top: 0; margin-bottom: 1rem; color: var(--ink-main);"></h3>
+      <div id="openMeModalBody" class="open-me-body soft-prose"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Sanctuary navigation">
+    <button class="nav-btn active" data-tab="home" type="button" onclick="switchTab('home')">Sanctuary</button>
+    <button class="nav-btn" data-tab="letters" type="button" onclick="switchTab('letters')">Letter</button>
+    <button class="nav-btn" data-tab="prayers" type="button" onclick="switchTab('prayers')">Prayers</button>
+    <button class="nav-btn" data-tab="memories" type="button" onclick="switchTab('memories')">Memories</button>
+  </nav>
+
+  <script src="openMeLetters.js"></script>
+  <script src="prayers.js"></script>
+  <script>
+    const PASSCODE_HASH_KEY = "our_home_mahal_sha256_v1";
+    const CROWN_KEY = "our_home_mahal_crown_v1";
+    const REPO_OWNER = "annittakui5-dot";
+    const REPO_NAME = "our-home-mahal";
+
+    const KITS = {
+      emergency: {
+        title: "Emergency Kit",
+        body: [
+          "Pause before reacting. Let your chest drop and take three slow breaths so the room inside your head stops feeling crowded.",
+          "Remember that a hard hour does not erase what we have built. You do not have to solve every fear tonight.",
+          "Reach for water, step away from the screen for a few minutes, and come back to me when your voice feels softer."
+        ].join("\n\n")
+      },
+      repair: {
+        title: "Fight Repair Kit",
+        body: [
+          "We are on the same side, even when we miss each other in translation. Lay down the need to win and listen for the hurt underneath.",
+          "Name what you actually need without turning it into a wall. Say where you fell short, plainly and without excuses.",
+          "Take my hand again when the noise settles. Repair is not going back to zero; it is choosing each other with more care."
+        ].join("\n\n")
+      }
+    };
+
+    async function sha256Hex(value) {
+      const data = new TextEncoder().encode(value);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function initLockScreen() {
+      const savedHash = localStorage.getItem(PASSCODE_HASH_KEY);
+      const promptEl = document.getElementById("lockPrompt");
+      const confirmEl = document.getElementById("passcodeConfirm");
+      const submitBtn = document.getElementById("lockSubmitBtn");
+
+      if (savedHash) {
+        promptEl.textContent = "Enter your secret code to open Our Home Mahal.";
+        confirmEl.style.display = "none";
+        submitBtn.textContent = "Enter Sanctuary";
+      }
+
+      submitBtn.addEventListener("click", async () => {
+        const inputEl = document.getElementById("passcodeInput");
+        const errorEl = document.getElementById("lockError");
+        const code = inputEl.value.trim();
+        errorEl.textContent = "";
+
+        if (code.length < 4) {
+          errorEl.textContent = "Use at least 4 characters.";
+          return;
+        }
+
+        const hash = await sha256Hex(code);
+        const existing = localStorage.getItem(PASSCODE_HASH_KEY);
+
+        if (!existing) {
+          const confirmCode = confirmEl.value.trim();
+          if (code !== confirmCode) {
+            errorEl.textContent = "Those two codes did not match.";
+            return;
+          }
+          localStorage.setItem(PASSCODE_HASH_KEY, hash);
+          unlockSanctuary();
+        } else if (hash === existing) {
+          unlockSanctuary();
+        } else {
+          errorEl.textContent = "That secret code did not match.";
+        }
+      });
+    }
+
+    function unlockSanctuary() {
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      renderCrownMeter();
+      renderOpenMeEnvelopes();
+      renderPrayers();
+      loadMemories();
+    }
+
+    function lockSanctuary() {
+      document.getElementById("passcodeInput").value = "";
+      document.getElementById("passcodeConfirm").value = "";
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("lockScreen").style.display = "flex";
+      initLockScreen();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-section").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === "tab-" + tabName);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCrownMeter() {
+      const meter = document.getElementById("crownMeter");
+      if (!meter) return;
+      const saved = Number(localStorage.getItem(CROWN_KEY) || "0");
+      meter.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const pip = document.createElement("button");
+        pip.type = "button";
+        pip.className = "crown-pip" + (i < saved ? " earned" : "");
+        pip.textContent = "♛";
+        pip.setAttribute("aria-label", "Crown grace");
+        pip.onclick = () => {
+          const next = i + 1 === saved ? i : i + 1;
+          localStorage.setItem(CROWN_KEY, String(next));
+          renderCrownMeter();
+        };
+        meter.appendChild(pip);
+      }
+    }
+
+    function renderEnvelopeGroups(containerId, groups, itemsKey) {
+      const container = document.getElementById(containerId);
+      if (!container || !Array.isArray(groups)) return;
+
+      container.innerHTML = "";
+      groups.forEach((group) => {
+        const groupEl = document.createElement("div");
+        groupEl.className = "open-me-group";
+
+        const heading = document.createElement("div");
+        heading.className = "open-me-group-title";
+        heading.textContent = group.mood;
+        groupEl.appendChild(heading);
+
+        const grid = document.createElement("div");
+        grid.className = "open-me-grid";
+
+        const entries = group[itemsKey] || [];
+        entries.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "open-me-envelope";
+          btn.textContent = item.title;
+          btn.onclick = () => openOpenMe(item.title, item.body);
+          grid.appendChild(btn);
+        });
+
+        groupEl.appendChild(grid);
+        container.appendChild(groupEl);
+      });
+    }
+
+    function renderOpenMeEnvelopes() {
+      if (typeof OPEN_ME_GROUPS !== "undefined") {
+        renderEnvelopeGroups("openMeContainer", OPEN_ME_GROUPS, "letters");
+      }
+    }
+
+    function renderPrayers() {
+      if (typeof PRAYER_GROUPS !== "undefined") {
+        renderEnvelopeGroups("prayersContainer", PRAYER_GROUPS, "prayers");
+      }
+    }
+
+    function openKit(kitKey) {
+      const kit = KITS[kitKey];
+      if (!kit) return;
+      openOpenMe(kit.title, kit.body);
+    }
+
+    function openOpenMe(title, body) {
+      document.getElementById("openMeModalTitle").textContent = title;
+      document.getElementById("openMeModalBody").textContent = body;
+      document.getElementById("openMeModal").classList.add("active");
+    }
+
+    function closeOpenMe() {
+      document.getElementById("openMeModal").classList.remove("active");
+    }
+
+    async function loadMemories() {
+      const grid = document.getElementById("memoriesGrid");
+      if (!grid || grid.dataset.loaded) return;
+      grid.dataset.loaded = "1";
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/memories`);
+        if (!res.ok) return;
+        const files = await res.json();
+        if (!Array.isArray(files)) return;
+
+        files
+          .filter((f) => /\.(jpe?g|png|gif|webp)$/i.test(f.name) && f.download_url)
+          .forEach((f) => {
+            const img = document.createElement("img");
+            img.src = f.download_url;
+            img.alt = f.name;
+            img.loading = "lazy";
+            grid.appendChild(img);
+          });
+      } catch (_) {
+        // Silent fallback if the memories folder is not created yet
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", initLockScreen);
+  </script>
+</body>
+</html>
