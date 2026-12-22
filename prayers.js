@@ -1,4 +1,4 @@
-const PRAYER_GROUPS = [
+const PRAYER_GROUPS = [...];
   {
     "mood": "Morning & New Beginnings",
     "prayers": [
